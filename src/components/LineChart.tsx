@@ -15,6 +15,15 @@ function ticks(min: number, max: number): number[] {
   return out
 }
 
+/** 通常は四角、自己ベストの更新はひし形 */
+function Mark({ x, y, best, dense, active }: { x: number; y: number; best: boolean; dense: boolean; active: boolean }) {
+  const r = active ? 5.5 : dense ? 2.25 : best ? 4.5 : 3.5
+  return (
+    <rect className={`${best ? 'best' : 'pt'} ${dense ? 'dense' : ''}`} x={x - r} y={y - r} width={r * 2} height={r * 2}
+      transform={best ? `rotate(45 ${x} ${y})` : undefined} />
+  )
+}
+
 export function LineChart({ points, unit, describe }: {
   points: DailyPoint[]; unit: string; describe: (p: DailyPoint) => string
 }) {
@@ -75,7 +84,7 @@ export function LineChart({ points, unit, describe }: {
         {shown !== null && <line className="cross" x1={x(shown)} x2={x(shown)} y1={M.top} y2={H - M.bottom} />}
         <polyline className="line" points={points.map((p, i) => `${x(i)},${y(p.value)}`).join(' ')} />
         {points.map((p, i) => (p.isBest || i === last || i === shown || points.length <= 12) && (
-          <circle key={p.date} className={`${p.isBest ? 'best' : 'pt'} ${dense ? 'dense' : ''}`} cx={x(i)} cy={y(p.value)} r={i === shown ? 6 : dense ? 2.5 : p.isBest ? 5 : 4} />
+          <Mark key={p.date} x={x(i)} y={y(p.value)} best={p.isBest} dense={dense} active={i === shown} />
         ))}
         <text className="endlabel" x={x(last) + 9} y={y(points[last].value) + 4}>{fmt1(points[last].value)}</text>
       </svg>

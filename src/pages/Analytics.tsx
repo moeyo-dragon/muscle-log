@@ -13,7 +13,7 @@ const RANGES = [{ label: '3か月', days: 91 }, { label: '1年', days: 365 }, { 
 export function Analytics() {
   return (
     <>
-      <header className="page"><h1>分析</h1></header>
+      <header className="page"><h1 data-label="Progress">分析</h1></header>
       <Progress />
       <Weekly />
     </>

@@ -18,7 +18,7 @@ export function More() {
   const close = () => setPanel(null)
   return (
     <>
-      <header className="page"><h1>その他</h1></header>
+      <header className="page"><h1 data-label="Menu">その他</h1></header>
       <section className="card">
         <button className="wide item" onClick={() => setPanel('rm')}><b>RM計算</b></button>
         <button className="wide item" onClick={() => setPanel('templates')}><b>テンプレート</b></button>

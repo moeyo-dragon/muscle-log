@@ -7,7 +7,7 @@ import { confirmDialog } from '../components/Sheet'
 import { useData } from '../data'
 import { db } from '../db'
 import { needsBackup } from '../lib/backupReminder'
-import { fmtDate, today } from '../lib/date'
+import { fmtDate, parseDate, today } from '../lib/date'
 import { compareSession } from '../lib/records'
 import type { Session, Template } from '../types'
 
@@ -21,7 +21,7 @@ export function Record({ openMore }: { openMore: () => void }) {
   return (
     <>
       <header className="page">
-        <h1>{active ? '記録中' : '記録'}</h1>
+        <h1 data-label={active ? 'In session' : 'Workout'}>{active ? '記録中' : '記録'}</h1>
         <button onClick={() => setCalc(true)}>RM計算</button>
       </header>
       {active ? <Active session={active} /> : <Start openMore={openMore} />}
@@ -59,6 +59,18 @@ function Active({ session }: { session: Session }) {
   )
 }
 
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
+function DateHero({ date }: { date: string }) {
+  const d = parseDate(date)
+  return (
+    <p className="datehero" aria-label={fmtDate(date)}>
+      <b aria-hidden="true">{date.slice(5).replace('-', '.')}</b>
+      <span aria-hidden="true">{WEEKDAYS[d.getDay()]}<br />{d.getFullYear()}</span>
+    </p>
+  )
+}
+
 function Start({ openMore }: { openMore: () => void }) {
   const { places, templates, sessions, history, exercise } = useData()
   const visible = places.filter((p) => !p.hidden)
@@ -88,8 +100,9 @@ function Start({ openMore }: { openMore: () => void }) {
           <button className="link" onClick={openMore}>バックアップへ</button>
         </p>
       )}
+      <DateHero date={today()} />
       <section className="card">
-        <h2>{fmtDate(today())} の場所</h2>
+        <h2>場所</h2>
         <div className="chips">
           {visible.map((p) => (
             <button key={p.id} className="chip" aria-pressed={p.id === placeId} onClick={() => setPicked(p.id)}>{p.name}</button>

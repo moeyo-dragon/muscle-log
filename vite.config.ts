@@ -10,7 +10,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['apple-touch-icon.png'],
-      workbox: { globPatterns: ['**/*.{js,css,html,png,webmanifest}'] },
+      workbox: { globPatterns: ['**/*.{js,css,html,png,woff2,webmanifest}'] },
       manifest: {
         name: '筋トレ記録',
         short_name: '筋トレ記録',
@@ -18,8 +18,8 @@ export default defineConfig({
         start_url: './',
         scope: './',
         display: 'standalone',
-        background_color: '#f4f5f7',
-        theme_color: '#f4f5f7',
+        background_color: '#0d1013',
+        theme_color: '#0d1013',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

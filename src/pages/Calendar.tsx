@@ -37,7 +37,7 @@ export function Calendar({ openRecord }: { openRecord: () => void }) {
   }
   return (
     <>
-      <header className="page"><h1>カレンダー</h1></header>
+      <header className="page"><h1 data-label="Calendar">カレンダー</h1></header>
       <section className="card">
         <div className="row monthnav">
           <button aria-label="前の月" onClick={() => shift(-1)}>‹</button>
@@ -77,7 +77,7 @@ function EditPast({ session, onClose }: { session: Session; onClose: () => void 
   }
   return (
     <>
-      <header className="page"><h1>記録を編集</h1><button onClick={close}>完了</button></header>
+      <header className="page"><h1 data-label="Edit">記録を編集</h1><button onClick={close}>完了</button></header>
       <SessionEditor session={session} />
       <button className="primary wide" onClick={close}>編集を終える</button>
     </>

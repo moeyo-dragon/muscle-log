@@ -1,22 +1,18 @@
-// アイコンPNG（ダンベル）を生成する。実行: node scripts/make-icons.mjs
+// アイコンPNG（バーベル）を生成する。実行: node scripts/make-icons.mjs
 import { deflateSync, crc32 } from 'node:zlib'
 import { writeFileSync } from 'node:fs'
 
-const BG = [42, 120, 214]
-const FG = [255, 255, 255]
-// [x, y, 幅, 高さ, 角丸]（0〜1の比率）
+const BG = [13, 16, 19]
+const WHITE = [245, 245, 245]
+const GOLD = [217, 196, 154]
+// バーベルの片側を横から見た図。[x, y, 幅, 高さ, 色]（0〜1の比率）。棒は右端で断ち切る
 const SHAPES = [
-  [0.3, 0.46, 0.4, 0.08, 0],
-  [0.27, 0.3, 0.09, 0.4, 0.025],
-  [0.64, 0.3, 0.09, 0.4, 0.025],
-  [0.18, 0.37, 0.07, 0.26, 0.025],
-  [0.75, 0.37, 0.07, 0.26, 0.025],
+  [0.14, 0.47, 0.86, 0.06, WHITE],
+  [0.25, 0.36, 0.09, 0.28, GOLD],
+  [0.385, 0.265, 0.11, 0.47, WHITE],
+  [0.54, 0.17, 0.14, 0.66, WHITE],
 ]
-const inside = (px, py, [x, y, w, h, r]) => {
-  const dx = Math.max(x + r - px, px - (x + w - r), 0)
-  const dy = Math.max(y + r - py, py - (y + h - r), 0)
-  return r ? dx * dx + dy * dy <= r * r : dx === 0 && dy === 0
-}
+const inside = (px, py, [x, y, w, h]) => px >= x && px < x + w && py >= y && py < y + h
 const chunk = (type, data) => {
   const body = Buffer.concat([Buffer.from(type), data])
   const len = Buffer.alloc(4)
@@ -30,14 +26,14 @@ function png(size) {
   const raw = Buffer.alloc(size * (size * 3 + 1))
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
-      let hit = 0
+      const sum = [0, 0, 0]
       for (let i = 0; i < AA * AA; i++) {
         const px = (x + ((i % AA) + 0.5) / AA) / size
         const py = (y + (Math.floor(i / AA) + 0.5) / AA) / size
-        if (SHAPES.some((s) => inside(px, py, s))) hit++
+        const color = SHAPES.findLast((s) => inside(px, py, s))?.[4] ?? BG
+        for (let c = 0; c < 3; c++) sum[c] += color[c]
       }
-      const a = hit / (AA * AA)
-      for (let c = 0; c < 3; c++) raw[y * (size * 3 + 1) + 1 + x * 3 + c] = Math.round(BG[c] * (1 - a) + FG[c] * a)
+      for (let c = 0; c < 3; c++) raw[y * (size * 3 + 1) + 1 + x * 3 + c] = Math.round(sum[c] / (AA * AA))
     }
   }
   const ihdr = Buffer.alloc(13)
