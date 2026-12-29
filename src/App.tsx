@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { cleanFinishedSessions } from './actions'
+import { SaveFailure } from './components/SaveFailure'
 import { ConfirmHost } from './components/Sheet'
 import { DataProvider } from './data'
 import { Analytics } from './pages/Analytics'
@@ -27,22 +28,25 @@ export function App() {
     void window.scrollTo(0, 0)
   }, [tab])
   return (
-    <DataProvider>
-      <main>
-        {tab === 'record' && <Record openMore={() => setTab('more')} />}
-        {tab === 'calendar' && <Calendar openRecord={() => setTab('record')} />}
-        {tab === 'analytics' && <Analytics />}
-        {tab === 'more' && <More />}
-      </main>
-      <nav className="tabs">
-        {TABS.map((t) => (
-          <button key={t.id} aria-current={tab === t.id ? 'page' : undefined} onClick={() => setTab(t.id)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={t.icon} /></svg>
-            {t.label}
-          </button>
-        ))}
-      </nav>
-      <ConfirmHost />
-    </DataProvider>
+    <>
+      <SaveFailure />
+      <DataProvider>
+        <main>
+          {tab === 'record' && <Record openMore={() => setTab('more')} />}
+          {tab === 'calendar' && <Calendar openRecord={() => setTab('record')} />}
+          {tab === 'analytics' && <Analytics />}
+          {tab === 'more' && <More />}
+        </main>
+        <nav className="tabs">
+          {TABS.map((t) => (
+            <button key={t.id} aria-current={tab === t.id ? 'page' : undefined} onClick={() => setTab(t.id)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={t.icon} /></svg>
+              {t.label}
+            </button>
+          ))}
+        </nav>
+        <ConfirmHost />
+      </DataProvider>
+    </>
   )
 }

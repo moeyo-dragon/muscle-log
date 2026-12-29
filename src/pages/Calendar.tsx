@@ -29,9 +29,10 @@ export function Calendar({ openRecord }: { openRecord: () => void }) {
   ])
   const list = sessions.filter((s) => s.date === date).sort(compareSession)
 
+  const visible = places.filter((p) => !p.hidden)
   const add = async () => {
     const latest = [...sessions].sort(compareSession).at(-1)?.placeId
-    const placeId = latest ?? places.find((p) => !p.hidden)?.id
+    const placeId = (visible.find((p) => p.id === latest) ?? visible[0])?.id
     if (placeId !== undefined) setEditing(await db.sessions.add({ date, placeId, note: '', status: 'done' }))
   }
   return (
@@ -59,7 +60,7 @@ export function Calendar({ openRecord }: { openRecord: () => void }) {
         <SessionSummary key={s.id} session={s} onEdit={() => (s.status === 'active' ? openRecord() : setEditing(s.id))} />
       ))}
       {list.length === 0 && <p className="muted">この日の記録はありません</p>}
-      {date <= today() && places.length > 0 && <button className="wide add" onClick={add}>＋ この日の記録を追加</button>}
+      {date <= today() && visible.length > 0 && <button className="wide add" onClick={add}>＋ この日の記録を追加</button>}
     </>
   )
 }

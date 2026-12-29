@@ -1,6 +1,9 @@
 import Dexie, { type EntityTable } from 'dexie'
 import type { Entry, Exercise, ExerciseType, Part, Place, Session, Template } from './types'
 
+/** 書き込みに失敗したときの通知先。Dexieは未処理のエラーを黙って捨てるため、ここで拾う */
+export const saveFailure: { listener?: (error: Error | null | undefined) => void } = {}
+
 export class MuscleDB extends Dexie {
   places!: EntityTable<Place, 'id'>
   exercises!: EntityTable<Exercise, 'id'>
@@ -16,6 +19,38 @@ export class MuscleDB extends Dexie {
       templates: '++id',
       sessions: '++id, date, status',
       entries: '++id, sessionId, exerciseId',
+    })
+    this.use({
+      stack: 'dbcore',
+      name: 'saveFailure',
+      create: (core) => ({
+        ...core,
+        transaction(stores, mode, options) {
+          const tx = core.transaction(stores, mode, options)
+          if (mode === 'readwrite') {
+            const idb = tx as unknown as IDBTransaction
+            idb.addEventListener('abort', () => saveFailure.listener?.(idb.error))
+          }
+          return tx
+        },
+        table(tableName) {
+          const table = core.table(tableName)
+          return {
+            ...table,
+            mutate: (req) =>
+              table.mutate(req).then(
+                (res) => {
+                  if (res.numFailures) saveFailure.listener?.(Object.values(res.failures)[0])
+                  return res
+                },
+                (error) => {
+                  saveFailure.listener?.(error)
+                  throw error
+                },
+              ),
+          }
+        },
+      }),
     })
     this.on('populate', () => {
       this.exercises.bulkAdd(

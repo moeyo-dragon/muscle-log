@@ -4,7 +4,7 @@ import { fmt1 } from '../lib/rm'
 import type { DailyPoint } from '../lib/stats'
 
 const H = 220
-const M = { top: 22, right: 40, bottom: 26, left: 40 }
+const M = { top: 22, right: 48, bottom: 26, left: 40 }
 
 function ticks(min: number, max: number): number[] {
   const raw = (max - min) / 4
@@ -41,6 +41,8 @@ export function LineChart({ points, unit, describe }: {
   const x = (i: number) => (span ? M.left + ((t[i] - t0) / span) * (right - M.left) : (M.left + right) / 2)
   const y = (v: number) => H - M.bottom - ((v - y0) / (y1 - y0)) * (H - M.top - M.bottom)
   const last = points.length - 1
+  // 点の間隔が狭いときは、印で折れ線が隠れないよう小さくする
+  const dense = (right - M.left) / points.length < 8
   const shown = active !== null && active <= last ? active : null
   const detail = points[shown ?? last]
 
@@ -73,7 +75,7 @@ export function LineChart({ points, unit, describe }: {
         {shown !== null && <line className="cross" x1={x(shown)} x2={x(shown)} y1={M.top} y2={H - M.bottom} />}
         <polyline className="line" points={points.map((p, i) => `${x(i)},${y(p.value)}`).join(' ')} />
         {points.map((p, i) => (p.isBest || i === last || i === shown || points.length <= 12) && (
-          <circle key={p.date} className={p.isBest ? 'best' : 'pt'} cx={x(i)} cy={y(p.value)} r={i === shown ? 6 : p.isBest ? 5 : 4} />
+          <circle key={p.date} className={`${p.isBest ? 'best' : 'pt'} ${dense ? 'dense' : ''}`} cx={x(i)} cy={y(p.value)} r={i === shown ? 6 : dense ? 2.5 : p.isBest ? 5 : 4} />
         ))}
         <text className="endlabel" x={x(last) + 9} y={y(points[last].value) + 4}>{fmt1(points[last].value)}</text>
       </svg>

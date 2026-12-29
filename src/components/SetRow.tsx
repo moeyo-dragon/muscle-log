@@ -19,6 +19,8 @@ export function SetRow({ entryId, index, set, exercise, bests }: {
       if (next.done) {
         next.weight ??= body ? 0 : s.weight
         next.reps ??= s.reps
+        // 自力も補助も0回なら、行っていないので確定を外す
+        if (!next.reps && !next.assist) next.done = false
       }
       return next
     })

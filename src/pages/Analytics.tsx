@@ -87,7 +87,9 @@ function Progress() {
 function Weekly() {
   const { history, exercises } = useData()
   const thisWeek = weekStart(today())
-  const [monday, setMonday] = useState(thisWeek)
+  // 日付が変わっても「今週」がずれないよう、今週から何週前かで持つ
+  const [weeksAgo, setWeeksAgo] = useState(0)
+  const monday = addDays(thisWeek, -7 * weeksAgo)
   const counts = weeklySets(history, exercises, monday)
   const last = lastTrained(history, exercises)
   const max = Math.max(1, ...counts.values())
@@ -96,9 +98,9 @@ function Weekly() {
     <section className="card">
       <h2>部位別の週間セット数</h2>
       <div className="row monthnav">
-        <button aria-label="前の週" onClick={() => setMonday(addDays(monday, -7))}>‹</button>
+        <button aria-label="前の週" onClick={() => setWeeksAgo(weeksAgo + 1)}>‹</button>
         <span className="grow">{fmtShort(monday)}〜{fmtShort(addDays(monday, 6))}{monday === thisWeek && '（今週）'}</span>
-        <button aria-label="次の週" disabled={monday >= thisWeek} onClick={() => setMonday(addDays(monday, 7))}>›</button>
+        <button aria-label="次の週" disabled={weeksAgo === 0} onClick={() => setWeeksAgo(weeksAgo - 1)}>›</button>
       </div>
       <table className="bars">
         <thead><tr><th>部位</th><th>セット数</th><th>最後に鍛えた日</th></tr></thead>
